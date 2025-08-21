@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Encuesta de Satisfacción - Comida Rápida</title>
+</head>
+<body>
+  <h2>Encuesta de Satisfacción - Comida Rápida</h2>
+  <form id="formEncuesta">
+    <p><strong>¿Qué tan satisfecho/a estás con tu experiencia general hoy?</strong></p>
+    <label><input type="radio" name="satisfaccion_general" value="Muy satisfecho/a" required> Muy satisfecho/a</label><br>
+    <label><input type="radio" name="satisfaccion_general" value="Satisfecho/a"> Satisfecho/a</label><br>
+    <label><input type="radio" name="satisfaccion_general" value="Neutral"> Neutral</label><br>
+    <label><input type="radio" name="satisfaccion_general" value="Insatisfecho/a"> Insatisfecho/a</label><br>
+    <label><input type="radio" name="satisfaccion_general" value="Muy insatisfecho/a"> Muy insatisfecho/a</label><br><br>
+    <button type="submit">Enviar</button>
+  </form>
+
+  <div id="resultado" style="margin-top: 1rem;"></div>
+
+  <script>
+    document.getElementById('formEncuesta').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const seleccionada = document.querySelector('input[name="satisfaccion_general"]:checked').value;
+      const btn = this.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      try {
+        const res = await fetch('/responder', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ satisfaccion_general: seleccionada })
+        });
+        const data = await res.json();
+        document.getElementById('resultado').textContent = data.mensaje;
+        this.reset();
+      } catch (err) {
+        document.getElementById('resultado').textContent = 'Error al enviar. Intenta de nuevo.';
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

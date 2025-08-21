@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Encuesta Ampliada - Comida Rápida</title>
+</head>
+<body>
+  <h2>Encuesta de Satisfacción - Comida Rápida (Ampliada)</h2>
+  <form id="formEncuesta">
+    <fieldset>
+      <legend><strong>Califica de 1 a 5 (1 = Muy malo, 5 = Excelente)</strong></legend>
+
+      <p>Velocidad del servicio:</p>
+      <div>
+        <label><input type="radio" name="velocidad" value="1" required> 1</label>
+        <label><input type="radio" name="velocidad" value="2"> 2</label>
+        <label><input type="radio" name="velocidad" value="3"> 3</label>
+        <label><input type="radio" name="velocidad" value="4"> 4</label>
+        <label><input type="radio" name="velocidad" value="5"> 5</label>
+      </div>
+
+      <p>Sabor de la comida:</p>
+      <div>
+        <label><input type="radio" name="sabor" value="1" required> 1</label>
+        <label><input type="radio" name="sabor" value="2"> 2</label>
+        <label><input type="radio" name="sabor" value="3"> 3</label>
+        <label><input type="radio" name="sabor" value="4"> 4</label>
+        <label><input type="radio" name="sabor" value="5"> 5</label>
+      </div>
+
+      <p>Limpieza del local:</p>
+      <div>
+        <label><input type="radio" name="limpieza" value="1" required> 1</label>
+        <label><input type="radio" name="limpieza" value="2"> 2</label>
+        <label><input type="radio" name="limpieza" value="3"> 3</label>
+        <label><input type="radio" name="limpieza" value="4"> 4</label>
+        <label><input type="radio" name="limpieza" value="5"> 5</label>
+      </div>
+
+      <p>Atención del personal:</p>
+      <div>
+        <label><input type="radio" name="atencion" value="1" required> 1</label>
+        <label><input type="radio" name="atencion" value="2"> 2</label>
+        <label><input type="radio" name="atencion" value="3"> 3</label>
+        <label><input type="radio" name="atencion" value="4"> 4</label>
+        <label><input type="radio" name="atencion" value="5"> 5</label>
+      </div>
+
+      <p>Relación calidad-precio:</p>
+      <div>
+        <label><input type="radio" name="valor" value="1" required> 1</label>
+        <label><input type="radio" name="valor" value="2"> 2</label>
+        <label><input type="radio" name="valor" value="3"> 3</label>
+        <label><input type="radio" name="valor" value="4"> 4</label>
+        <label><input type="radio" name="valor" value="5"> 5</label>
+      </div>
+    </fieldset>
+
+    <p><strong>¿Recomendarías nuestro local?</strong></p>
+    <label><input type="radio" name="recomendarias" value="Sí" required> Sí</label>
+    <label><input type="radio" name="recomendarias" value="No"> No</label>
+
+    <p style="margin-top: 1rem;"><strong>Comentarios adicionales (opcional):</strong></p>
+    <textarea name="comentarios" rows="4" cols="40" placeholder="Cuéntanos qué podemos mejorar..."></textarea>
+
+    <div style="margin-top: 1rem;">
+      <button type="submit">Enviar</button>
+    </div>
+  </form>
+
+  <div id="resultado" style="margin-top: 1rem;"></div>
+
+  <script>
+    document.getElementById('formEncuesta').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const form = e.currentTarget;
+      const btn = form.querySelector('button[type="submit"]');
+      btn.disabled = true;
+
+      const datos = {
+        velocidad: form.velocidad.value,
+        sabor: form.sabor.value,
+        limpieza: form.limpieza.value,
+        atencion: form.atencion.value,
+        valor: form.valor.value,
+        recomendarias: form.recomendarias.value,
+        comentarios: form.comentarios.value.trim()
+      };
+
+      try {
+        const res = await fetch('/responder', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(datos)
+        });
+        const data = await res.json();
+        document.getElementById('resultado').textContent = data.mensaje;
+        form.reset();
+      } catch (err) {
+        document.getElementById('resultado').textContent = 'Error al enviar. Intenta de nuevo.';
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
